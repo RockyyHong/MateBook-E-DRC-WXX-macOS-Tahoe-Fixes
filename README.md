@@ -1,7 +1,22 @@
 # Huawei MateBook E (DRC-WXX) macOS Tahoe 26.7.5 完美黑苹果补丁集
 
-实机验证：2026-12-30，MateBook E 2021/2022（DRC-WXX，i5-1130G7 / 16GB / Iris Xe 9A40 / BIOS 1.35），macOS Tahoe **26.7.5 (25G450)**，双系统 Windows 11。
+实机验证：2026-12-30，MateBook E 2022 不带触摸笔版（DRC-WXX），macOS Tahoe **26.7.5 (25G450)**，双系统 Windows 11。
 全功能：内屏 OLED HiDPI + Metal 2、触摸屏、磁吸键盘/五指触控板、Wi-Fi、蓝牙（鼠标+耳机）、四扬声器、外接屏、开机默认进 macOS。
+
+## 实机配置（本仓库验证机）
+- 机型：Huawei MateBook E 2022（DRC-WXX），**不带触摸笔版本**（触摸描述符 364 字节，无 M-Pencil 手写笔段，这是触摸修复的关键差异）
+- CPU：Intel Core i5-1130G7（Tiger Lake-UP4，4 核 8 线程）
+- 内存：16GB LPDDR4x 3733MHz
+- 核显：Intel Iris Xe 80EU（8086:9A40），BIOS 锁定 60MB DVMT
+- 屏幕：12.6 英寸 OLED 触控屏 2560x1600，双通道 MIPI DSI，HiDPI 1280x800
+- SSD：512GB NVMe（慧荣 SM2262 家族），macOS 分区约 260GB + Windows 约 202GB 双系统
+- 无线：Intel Wi-Fi 6 AX201 + Bluetooth 5.1
+- 音频：Intel SST (8086:A0C8) + Conexant CX11970 (14F1:20D0) + FS2119 功放，四扬声器
+- 输入：华为复合 USB HID 12D1:10B8（触摸屏/磁吸键盘/触控板）
+- BIOS：InsydeH2O 1.35，Secure Boot 关闭，快速启动/休眠关闭，BitLocker 关闭
+- 系统：macOS Tahoe 26.7.5 (25G450) + Windows 11 专业版
+- SMBIOS：MacBookPro16,2（唯一三码）
+- 外设验证：Logitech MX Master 3 蓝牙鼠标、AirPods Pro、外接 1080p 显示器
 
 ## 基于谁的版本
 本仓库不是从零 EFI，是在以下项目基础上的修复补丁集：
