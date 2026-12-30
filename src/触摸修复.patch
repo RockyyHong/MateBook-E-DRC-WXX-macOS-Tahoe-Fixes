@@ -1,0 +1,75 @@
+--- /home/hatch/workspace/matebook-e-macos26/ref-DRC-WXX/src/kern_xe.cpp	2026-12-29 19:10:51.775274154 +0800
++++ /tmp/kern_xe_mod.cpp	2026-12-30 16:23:33.135084066 +0800
+@@ -462,7 +462,7 @@
+    lilu_os_memcpy(buf + 126, kRid0cPatch, sizeof(kRid0cPatch));
+   }
+   __atomic_fetch_add(&drcHIDDiag[0], 1, __ATOMIC_RELAXED);
+- } else if (len == 483) {
++ } else if ((len == 483 || len == 364)) {
+   bool hit = false;
+   if (buf[341] == 0x15 && buf[342] == 0x00 && buf[343] == 0x25 && buf[344] == 0xFF) { buf[344] = 0x7F; hit = true; }
+   if (buf[353] == 0x15 && buf[354] == 0x00 && buf[355] == 0x25 && buf[356] == 0xFF) { buf[356] = 0x7F; hit = true; }
+@@ -478,7 +478,7 @@
+    mem->writeBytes(55, &fix, 1);
+    __atomic_fetch_add(&drcHIDDiag[0], 1, __ATOMIC_RELAXED);
+   }
+- } else if (len == 483) {
++ } else if ((len == 483 || len == 364)) {
+   uint8_t s1[4] {}, s2[4] {};
+   const uint8_t fix = 0x7F;
+   bool hit = false;
+@@ -508,11 +508,11 @@
+      }
+     }
+    }
+-  } else if (len == 483) {
++  } else if ((len == 483 || len == 364)) {
+    __atomic_fetch_add(&drcHIDDiag[6], 1, __ATOMIC_RELAXED);
+    uint8_t tmp[484] {};
+-   if (report->readBytes(0, tmp, 483) == 483 &&
+-       tmp[364] == 0x05 && tmp[365] == 0x0D && tmp[366] == 0x09 && tmp[367] == 0x02) {
++   if (report->readBytes(0, tmp, len) == len &&
++       (len == 364 || (tmp[364] == 0x05 && tmp[365] == 0x0D && tmp[366] == 0x09 && tmp[367] == 0x02))) {
+     // Stage 4W: Replace IF0's Windows TouchScreen+Vendor with clean 194-byte descriptor:
+     //   [0..74]   RID 0x0E = Native Absolute Mouse (X:0..25600 Abs, Y:0..16000 Abs, Btn 1..3, Wheel, AC Pan)
+     //   [75..193] RID 0x08 = Original M-Pencil Stylus (119B untouched)
+@@ -535,17 +535,18 @@
+      0xC0, 0xC0                                // EndColl, EndColl
+     };
+     uint8_t patched[194] {};
++    const size_t patchedLen = (len == 364) ? 75 : 194;
+     lilu_os_memcpy(patched, kIf0AbsMouse, 75);
+-    lilu_os_memcpy(patched + 75, tmp + 364, 119);
++    if (len == 483) lilu_os_memcpy(patched + 75, tmp + 364, 119);
+     __atomic_fetch_add(&drcHIDDiag[1], 1, __ATOMIC_RELAXED);
+     if (dev) {
+-     if (auto osd = OSData::withBytes(patched, sizeof(patched))) {
++     if (auto osd = OSData::withBytes(patched, static_cast<unsigned int>(patchedLen))) {
+       static_cast<IOService *>(dev)->setProperty("ReportDescriptor", osd);
+       osd->release();
+       __atomic_fetch_add(&drcHIDDiag[7], 1, __ATOMIC_RELAXED);
+      }
+     }
+-    if (auto md = IOBufferMemoryDescriptor::withBytes(patched, sizeof(patched), kIODirectionOut)) {
++    if (auto md = IOBufferMemoryDescriptor::withBytes(patched, patchedLen, kIODirectionOut)) {
+      md->prepare(kIODirectionOut);
+      const IOReturn r = FunctionCast(drcWrapParseReportDesc, drcOrgParseReportDesc)(dev, md, options);
+      md->complete(kIODirectionOut);
+@@ -561,7 +562,7 @@
+ static IOReturn drcWrapUSBDevReqMem(void *iface, void *req, IOMemoryDescriptor *buf, uint32_t &transferred, uint32_t timeout) {
+  drcRecordAndFixUSBReq(iface, req);
+  const IOReturn r = FunctionCast(drcWrapUSBDevReqMem, drcOrgUSBDevReqMem)(iface, req, buf, transferred, timeout);
+- if (r == kIOReturnSuccess && buf && (transferred == 679 || transferred == 483)) {
++ if (r == kIOReturnSuccess && buf && (transferred == 679 || (transferred == 483 || transferred == 364))) {
+   __atomic_fetch_add(&drcHIDDiag[2], 1, __ATOMIC_RELAXED);
+   drcPatchHIDMem(buf, transferred);
+  }
+@@ -570,7 +571,7 @@
+ static IOReturn drcWrapUSBDevReqBuf(void *iface, void *req, void *buf, uint32_t &transferred, uint32_t timeout) {
+  drcRecordAndFixUSBReq(iface, req);
+  const IOReturn r = FunctionCast(drcWrapUSBDevReqBuf, drcOrgUSBDevReqBuf)(iface, req, buf, transferred, timeout);
+- if (r == kIOReturnSuccess && buf && (transferred == 679 || transferred == 483)) {
++ if (r == kIOReturnSuccess && buf && (transferred == 679 || (transferred == 483 || transferred == 364))) {
+   __atomic_fetch_add(&drcHIDDiag[3], 1, __ATOMIC_RELAXED);
+   drcPatchHIDBuf(static_cast<uint8_t *>(buf), transferred);
+  }
