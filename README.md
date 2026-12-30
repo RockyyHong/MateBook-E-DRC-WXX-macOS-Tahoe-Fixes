@@ -3,6 +3,23 @@
 实机验证：2026-12-30，MateBook E 2022 不带触摸笔版（DRC-WXX），macOS Tahoe **26.7.5 (25G450)**，双系统 Windows 11。
 全功能：内屏 OLED HiDPI + Metal 2、触摸屏、磁吸键盘/五指触控板、Wi-Fi、蓝牙（鼠标+耳机）、四扬声器、外接屏、开机默认进 macOS。
 
+> [!WARNING]
+> **新手必读：刚装好时蓝牙和触摸大概率是坏的，这是正常的，都能修，不要重装！**
+> - **蓝牙能搜索到设备但连不上**（鼠标一直转圈、耳机连上无声又断开）：基础 EFI 的蓝牙驱动在 Tahoe 上有已知问题，按下面第 5、6 步打两个修复包即可。
+> - **触摸屏完全没反应**：尤其是**原生不带触摸笔**的版本，触摸描述符只有 364 字节，驱动默认只认带笔版的 483 字节。按第 7 步换上本仓库的触摸修复编译版驱动即可。
+> - 三个修复都已在实机（2026-12-30）验证可完美解决，顺序不要乱：先耳机修复、再鼠标修复、最后触摸修复。
+
+## 新手操作顺序（照着做）
+1. 按 [Huajidows/DRC-WXX-Hackintosh](https://github.com/Huajidows/DRC-WXX-Hackintosh) 装好 macOS Tahoe 26.7.5 和基础 EFI，进桌面
+2. 装 WhateverXe Graphics 显卡包（上游 releases），重启确认 HiDPI 和流畅度
+3. 声卡：`kexts/VoodooHDA.kext.zip` 解压后装到 /Library/Extensions，重建缓存，隐私设置里允许加载，重启，输出选 4CH
+4. EFI 拷入内置硬盘并注册 OpenCore 启动项（见原仓库说明），确认无 U 盘开机进 macOS
+5. **修蓝牙耳机**：解压 `kexts/蓝牙修复包.zip`，双击里面的脚本，重启，耳机应有声不断联
+6. **修蓝牙鼠标**：解压 `kexts/fork升级包.zip`，双击脚本，重启，鼠标进配对模式连接。⚠️ 不要只单独换蓝牙驱动，必须用这个包（里面 WhateverXe 是兼容版，单独换会开机循环）
+7. **修触摸屏**：解压 `kexts/WhateverXe-触摸修复编译版.kext.zip`，把 WhateverXe.kext 替换进 EFI/OC/Kexts（先备份旧的），重启，手指点屏幕应有反应
+8. **生成唯一三码**：双击 `scripts/生成唯一三码.command`，重启后在 OpenCore 菜单 Reset NVRAM，再登录 Apple ID
+9. 若重置 NVRAM 后开机进 Windows：F12 选 HDD Device 1，或在 Windows 管理员运行 `scripts/修复开机顺序.bat`
+
 ## 实机配置（本仓库验证机）
 - 机型：Huawei MateBook E 2022（DRC-WXX），**不带触摸笔版本**（触摸描述符 364 字节，无 M-Pencil 手写笔段，这是触摸修复的关键差异）
 - CPU：Intel Core i5-1130G7（Tiger Lake-UP4，4 核 8 线程）
