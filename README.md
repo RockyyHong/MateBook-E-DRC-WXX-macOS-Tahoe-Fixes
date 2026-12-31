@@ -66,8 +66,18 @@ WhateverXe 的描述符替换条件写死 `len == 483`，364 的机器永远不�
 → 自己编译：上游 0.8.6 源码 + 修改后 kern_xe.cpp + Lilu 1.7.2 头文件 + MacKernelSDK，`python3 tools/build.py --release`
 已同步至原仓库 issue #2。
 
-## 声音
-`kexts/VoodooHDA.kext.zip` 装到 /Library/Extensions 并重建缓存，输出选 4CH (Green+Black Rear)，四扬声器出声但音量偏小，软件增益弥补。
+## 声音（2026-12-30 晚实机验证的已知好配置，别乱改）
+`kexts/VoodooHDA.kext.zip` 装到 /Library/Extensions 并重建缓存，输出选 4CH (Green+Black Rear)，四扬声器出声、音量偏小，软件增益弥补。
+- **VoodooHDA 的 `Vectorize` 必须保持 `true`**。关掉会让声道重映射走另一条路径，左右反相抵消、声音像蚊子叫（实测）。
+- **音频 MIDI 设置里扬声器布局保持 1/2/3/4，平衡滑块居中**。布局实验会持久化并翻转左右，改乱了很难找回。
+- 耳机孔能用但是单声道（左右合并在中间），暂未修；为保住内放不建议为它再动声卡配置。
+- HDMI 外接屏暂无音频输出，未修。
+- 声卡脚本跑完立刻重启，重启前别碰音频设置，热加载容易卡死；卡死进恢复模式删 VoodooHDA.kext 即可回滚。
+详见 `docs/声道事故复盘-2026-12-30.md`。
+
+## 显示缩放
+触摸修复版 WhateverXe 若基于原仓库源码编译，会缺 cuxc fork 的 DSI 缩放修复，表现为显示缩放调节后画面不全屏。
+正确做法是把 cuxc fork 的 `kern_xe.cpp`（含缩放修复）与 364 字节触摸修复合并后再编译（合并版已实机验证：触摸、缩放、蓝牙同时正常）。
 
 ## 脚本
 - `scripts/安装触摸修复.zip`：给自编译 WhateverXe 打蓝牙兼容补丁、备份旧驱动、装入 EFI
@@ -78,6 +88,9 @@ WhateverXe 的描述符替换条件写死 `len == 483`，364 的机器永远不�
 - 带磁吸键盘关机会重启（键盘唤醒），关机前拆键盘
 - 开机顺序偶尔被 Windows 抢，F12 选 HDD Device 1
 - Apple Music 在线流媒体 FairPlay 报错 -15842（Intel 核显通病）
+- 耳机孔单声道、HDMI 无音频（见声音一节）
+- 陀螺仪/方向感应无驱动，屏幕不会自动旋转（macOS 本身也没有平板式自动旋转），竖屏在显示设置手动选
+- 雷电/USB4 扩展坞无声，普通 USB3 模式扩展坞/外接屏正常；接外屏瞬间内屏可能短暂花屏几秒自恢复
 
 ## 致谢
 Huajidows、cuxc、b00t0x、hexxyan、lshbluesky 及所有上游作者。
